@@ -1,0 +1,15 @@
+# Dependencies and generated build output
+node_modules/
+dist/
+
+# Local research scratch, screenshots and logs
+_research/
+*.log
+
+# WorkBuddy agent workspace data
+.workbuddy-ai/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp

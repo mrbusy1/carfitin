@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; script-src 'self' file: 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: blob:; connect-src 'none'">
+<title>CarRuler Desktop — Compare. Overlay. Will it fit?</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- SVG icon sprite -->
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-ruler" viewBox="0 0 64 64"><rect x="18" y="8" width="28" height="48" rx="10" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M22 21c6-3 14-3 20 0M22 44c6 2.5 14 2.5 20 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M8 10v44M5 10h6M5 54h6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M56 10v44M53 10h6M53 54h6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><rect x="2" y="7" width="9" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="7" width="9" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v18" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 3"/></symbol>
+  <symbol id="i-garage" viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 21v-8h12v8M6 16h12" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 21h18" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-cost" viewBox="0 0 24 24"><path d="M12 2v20M17 5.5c0-1.7-2.2-3-5-3s-5 1.3-5 3 2 2.6 5 3.2 5 1.5 5 3.3-2.2 3.2-5 3.2-5-1.3-5-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-tow" viewBox="0 0 24 24"><path d="M3 16h11l3-5h4M6 16v2M17 16v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="18.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 9h6" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18M9 9v11M15 9v11" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="7" y="12" width="3" height="6" rx="1" fill="currentColor"/><rect x="12" y="8" width="3" height="10" rx="1" fill="currentColor"/><rect x="17" y="5" width="3" height="13" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2.8 2.8-.1-.1a1.6 1.6 0 0 0-2.7 1.1v.2h-4v-.2a1.6 1.6 0 0 0-2.7-1.1l-.1.1-2.8-2.8.1-.1A1.6 1.6 0 0 0 4.6 15H4.4v-4h.2a1.6 1.6 0 0 0 1.1-2.7l-.1-.1 2.8-2.8.1.1A1.6 1.6 0 0 0 11 4.6v-.2h4v.2a1.6 1.6 0 0 0 2.7 1.1l.1-.1 2.8 2.8-.1.1a1.6 1.6 0 0 0 1.1 2.7h.2v4z" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 18v3h16v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14m0 0-4-4m4 4-4 4M20 16H6m0 0 4-4m-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M3 15v-3l2-5h14l2 5v3M3 15h18v3H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="18" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m19 17 .7 2.3L22 20l-2.3.7L19 23l-.7-2.3L16 20l2.3-.7z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="app-frame">
+
+  <!-- Custom titlebar (Electron frameless window) -->
+  <header class="titlebar" id="titlebar">
+    <div class="titlebar-brand">
+      <svg class="ico"><use href="#i-ruler"/></svg>
+      <span>CarRuler</span><em>DESKTOP</em>
+    </div>
+    <div class="titlebar-center">Compare. Overlay. Will it fit?</div>
+    <div class="titlebar-actions">
+      <button class="tb-btn" data-tb="units" title="Toggle units (Ctrl+U)"><span id="tb-units">in</span></button>
+      <button class="tb-btn" data-tb="theme" title="Toggle theme"><svg class="ico"><use href="#i-moon" id="theme-icon-use"/></svg></button>
+      <span class="tb-sep"></span>
+      <button class="win-btn" data-win="minimize" title="Minimize"><span class="win-min"></span></button>
+      <button class="win-btn" data-win="maximize" title="Maximize"><span class="win-max"></span></button>
+      <button class="win-btn win-close" data-win="close" title="Close"><span class="win-x"></span></button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="side-scroll">
+        <div class="nav-group-label">WORKSPACE</div>
+        <nav class="nav" id="nav"></nav>
+        <div class="nav-group-label">YOUR DATA</div>
+        <nav class="nav" id="nav2"></nav>
+        <div class="side-card">
+          <svg class="ico"><use href="#i-spark"/></svg>
+          <strong>Fully offline</strong>
+          <span>767 cars · 51 states · 1,569 tow ratings live on your machine.</span>
+        </div>
+      </div>
+      <div class="side-foot">
+        <button class="palette-trigger" id="palette-trigger">
+          <svg class="ico"><use href="#i-search"/></svg><span>Search anything</span><kbd>Ctrl K</kbd>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main workspace -->
+    <main class="workspace">
+      <div class="topbar">
+        <div class="crumb"><span id="crumb-section">Dashboard</span><svg class="ico"><use href="#i-chevron"/></svg><span class="crumb-sub" id="crumb-sub">Overview</span></div>
+        <div class="top-actions">
+          <div class="unit-switch" id="unit-switch" role="group" aria-label="Units"></div>
+          <button class="btn ghost" id="btn-print" title="Print / save as PDF"><svg class="ico"><use href="#i-print"/></svg></button>
+          <button class="btn ghost" id="btn-export" title="Export current view"><svg class="ico"><use href="#i-download"/></svg><span>Export</span></button>
+        </div>
+      </div>
+
+      <div class="view-scroll" id="view-scroll">
+        <div id="view" class="view"></div>
+      </div>
+
+      <footer class="app-footer">
+        <div class="footer-left">
+          <span class="footer-mark"><svg class="ico"><use href="#i-ruler"/></svg></span>
+          <span>Design and developed by <strong>Mr.Busy</strong></span>
+        </div>
+        <div class="footer-right">
+          <span id="footer-version">CarRuler Desktop v2.0.0</span>
+          <span class="dot">·</span>
+          <span>Data: carruler.com · EIA / EPA</span>
+          <span class="dot">·</span>
+          <span class="status-ok"><i></i>Offline ready</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<!-- Command palette -->
+<div class="overlay" id="palette-overlay" hidden>
+  <div class="palette">
+    <div class="palette-input"><svg class="ico"><use href="#i-search"/></svg><input id="palette-input" placeholder="Search cars, tools, commands…" autocomplete="off"><kbd>ESC</kbd></div>
+    <div class="palette-results" id="palette-results"></div>
+    <div class="palette-hint">Type a car name to jump straight to its spec sheet · ↑↓ navigate · ↵ open</div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="modal-overlay" hidden>
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 id="modal-title">Title</h3><button class="icon-btn" id="modal-close"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Detail drawer -->
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<aside class="drawer" id="drawer" hidden>
+  <div class="drawer-head"><h3 id="drawer-title">Car details</h3><button class="icon-btn" id="drawer-close"><svg class="ico"><use href="#i-close"/></svg></button></div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="data/database.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

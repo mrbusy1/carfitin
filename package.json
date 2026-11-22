@@ -1,0 +1,49 @@
+{
+  "name": "carruler-desktop",
+  "productName": "CarRuler Desktop",
+  "version": "2.0.0",
+  "description": "Offline desktop application for car size comparison, garage fit, cost to drive and towing - redesigned and extended by Mr.Busy",
+  "author": "Mr.Busy",
+  "license": "MIT",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "dist": "electron-builder --win --dir",
+    "installer": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "rcedit": "^5.0.2"
+  },
+  "build": {
+    "appId": "com.mrbusy.carruler",
+    "productName": "CarRuler Desktop",
+    "copyright": "Design and developed by Mr.Busy",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "app.js",
+      "data/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "verifyUpdateCodeSignature": false
+    },
+    "asar": true,
+    "compression": "maximum"
+  }
+}
