@@ -50,8 +50,8 @@ Everything works offline. The database, 1,742 car photographs and all calculatio
 
 Grab the latest installer from [**Releases**](https://github.com/mrbusy1/carfitin/releases):
 
-- `Carfitin-Setup-3.0.0.exe` — Windows installer (per-user, no admin prompt, ~110 MB)
-- `Carfitin-3.0.0-win.zip` — portable build, unpack and run `Carfitin.exe`
+- `Carfitin-Setup-3.0.0.exe` — Windows installer (per-user, no admin prompt, ~147 MB)
+- `Carfitin-3.0.0-x64.zip` — portable build, unpack and run `Carfitin.exe` (~179 MB)
 
 The installer is unsigned, so Windows SmartScreen may ask you to confirm the publisher. Choose **More info → Run anyway**.
 
