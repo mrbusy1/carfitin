@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const EXE = path.join(ROOT, 'dist', 'win-unpacked', 'CarRuler Desktop.exe');
+const EXE = path.join(ROOT, 'dist', 'win-unpacked', 'Carfitin.exe');
 const OUT = path.resolve(ROOT, process.argv[2] || '_research/shots');
 const PORT = 9344;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -71,5 +71,5 @@ try {
 } finally {
   if (ws) try { ws.close(); } catch (_) {}
   child.kill();
-  try { const { execSync } = await import('node:child_process'); execSync('taskkill /F /IM "CarRuler Desktop.exe" /T', { stdio: 'ignore' }); } catch (_) {}
+  try { const { execSync } = await import('node:child_process'); execSync('taskkill /F /IM "Carfitin.exe" /T', { stdio: 'ignore' }); } catch (_) {}
 }

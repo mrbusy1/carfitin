@@ -1,5 +1,5 @@
 /* ============================================================
-   CarRuler Desktop 2.0 — application logic
+   Carfitin 3.0 — application logic
    Offline-first, no limits: multi-car compare, advanced garage fit,
    cost to drive, towing, full library, insights, saved workspace.
    Design and developed by Mr.Busy
@@ -13,7 +13,8 @@
   const PRESETS = D.garagePresets;
   const META = D.meta;
   const DESKTOP = window.CR_DESKTOP || null;
-  const STORE_KEY = 'carruler.desktop.v2';
+  const STORE_KEY = 'carfitin.desktop.v3';
+  const LEGACY_KEY = 'carruler.desktop.v2';
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -72,7 +73,14 @@
 
   let state = defaults();
   try {
-    const raw = localStorage.getItem(STORE_KEY);
+    // Carfitin 3.0 renamed the store key; adopt the CarRuler Desktop workspace
+    // once so favourites, saved comparisons and garage profiles survive the
+    // rebrand instead of silently disappearing.
+    let raw = localStorage.getItem(STORE_KEY);
+    if (!raw) {
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy) { raw = legacy; localStorage.setItem(STORE_KEY, legacy); }
+    }
     if (raw) {
       const p = JSON.parse(raw);
       const d = defaults();
@@ -117,7 +125,7 @@
   /* Tow ratings in the source are published once per model, then attached to
      every body/generation variant of that car (e.g. all 13 F-150 variants
      carry the same 28 trims). Collapse to one canonical model per slug so
-     counts, filters, charts and CSV exports reflect the real 1,569 ratings
+     counts, filters, charts and CSV exports reflect the real 1,530 ratings
      instead of inflating them roughly fourfold. */
   const TOW_MODELS = (() => {
     const by = new Map();
@@ -169,13 +177,26 @@
       ['Length', fmtLen(c.L)], ['Width', fmtLen(c.W)], ['Height', fmtLen(c.H)],
       ['Wheelbase', fmtLen(c.WB)], ['Ground clearance', fmtLen(c.GC)],
       ['Cargo', c.cargo == null ? '—' : c.cargo.toFixed(1) + ' cu ft'],
-      ['Starting price', money(c.msrp)], ['Horsepower', c.hp == null ? '—' : int(c.hp) + ' hp'],
+      ['Starting price', money(c.msrp ?? c.fromPrice)], ['Horsepower', c.hp == null ? '—' : int(c.hp) + ' hp'],
       ['Seats', c.seats || '—'], ['Max towing', c.tow == null ? '—' : int(c.tow) + ' lb'],
     ];
-    const img = c.sideImg ? `<img src="${esc(c.sideImg)}" alt="${esc(disp(c))}" style="width:100%;max-height:150px;object-fit:contain">` : silhouette('100%', 130, '#8b7bff', c);
-    const artNote = c.artApprox
-      ? `<div class="note" style="margin-top:8px">Illustration is from the ${esc(c.artFrom)} generation — the current model has no published side artwork. Dimensions shown are for this exact vehicle.</div>`
-      : (!c.sideImg ? '<div class="note" style="margin-top:8px">Schematic illustration — no published artwork for this model. Dimensions shown are exact.</div>' : '');
+    if (c.widthMirror) specs.splice(3, 0, ['Width w/ mirrors', fmtLen(c.widthMirror)]);
+
+    // Straight-on shots: the source publishes side, front and rear artwork.
+    // Show whichever exist and let the reader switch without leaving the drawer.
+    const shots = [
+      { label: 'Side', src: c.sideImg, note: c.artApprox ? `Illustration is from the ${c.artFrom} generation — the current model has no published side artwork. Dimensions shown are for this exact vehicle.` : (!c.sideImg ? 'Schematic illustration — no published artwork for this model. Dimensions shown are exact.' : '') },
+      { label: 'Front', src: c.frontImg, note: 'Straight-on front photograph.' },
+      { label: 'Rear', src: c.rearImg, note: c.rearApprox ? 'Rear photograph is from the closest generation of this model.' : 'Straight-on rear photograph.' },
+    ].filter((s) => s.src);
+    const first = shots[0];
+    const shotTabs = shots.length > 1
+      ? `<div class="shot-tabs">${shots.map((s, i) => `<button class="pill sm ${i === 0 ? 'active' : ''}" data-action="drawer-shot" data-src="${esc(s.src)}" data-note="${esc(s.note)}">${s.label}</button>`).join('')}</div>`
+      : '';
+    const img = first
+      ? `<img id="drawer-shot-img" src="${esc(first.src)}" alt="${esc(disp(c))}" style="width:100%;max-height:170px;object-fit:contain">`
+      : silhouette('100%', 130, '#8b7bff', c);
+    const artNote = `<div class="note" style="margin-top:8px" id="drawer-shot-note">${first ? first.note : ''}</div>`;
     const variants = c.variants.length ? c.variants.map((v) =>
       `<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)">
         <span>${tag(v.type, v.type === 'ev' ? 'g' : v.type === 'phev' ? 'b' : 'v')}</span>
@@ -184,7 +205,7 @@
     const towRows = c.towingTrims.slice().sort((a, b) => b.lbs - a.lbs).map((t) =>
       `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span class="small" style="flex:1">${esc(t.trim)}</span><b class="mono small">${int(t.lbs)} lb</b></div>`).join('');
     $('#drawer-body').innerHTML = `
-      <div class="card pad-0" style="margin-bottom:14px;padding:12px">${img}${artNote}</div>
+      <div class="card pad-0" style="margin-bottom:14px;padding:12px">${shotTabs}${img}${artNote}</div>
       <div class="row" style="margin-bottom:12px">
         <button class="btn primary sm" data-action="add-to-compare" data-key="${esc(c.key)}">${icon('i-plus')} Compare</button>
         <button class="btn sm" data-action="garage-check" data-key="${esc(c.key)}">${icon('i-garage')} Garage fit</button>
@@ -492,14 +513,14 @@
         ['compare', 'i-compare', 'Compare sizes', 'Up to 6 vehicles at true scale with a full difference table.'],
         ['garage', 'i-garage', 'Garage fit', 'Custom garage dimensions, door swing, mirrors, roof box and multi-car parking.'],
         ['cost', 'i-cost', 'Cost to drive', 'Any powertrain, any state, custom prices and 5-year projections.'],
-        ['towing', 'i-tow', 'Towing', 'Search 1,569 trim-level tow ratings and check your load.'],
+        ['towing', 'i-tow', 'Towing', 'Search 1,530 trim-level tow ratings and check your load.'],
       ];
       const rav = firstCar('Toyota', 'RAV4'), f150 = firstCar('Ford', 'F-150');
       const maxL = Math.max(rav.Lx, f150.Lx);
       return `
       <div class="hero">
         <div>
-          <div class="eyebrow" style="color:rgba(255,255,255,.8)">CarRuler Desktop · v2.0</div>
+          <div class="eyebrow" style="color:rgba(255,255,255,.8)">Carfitin · v3.0</div>
           <h1>Compare. Overlay.<br>Will it fit?</h1>
           <p>Exact car dimensions, true-scale overlays, garage fit and the real cost to drive — now completely offline and with no limits.</p>
           <div class="hero-actions">
@@ -632,6 +653,20 @@
           <div class="overlay-legend">${cars.map((c,i)=>`<span><i style="background:${COLORS[i%COLORS.length]}"></i>${esc(disp(c))} · ${fmtLen(c.Lx||c.L)}</span>`).join('')}</div>
           <div class="note" style="margin-top:12px">Overlay uses a consistent silhouette so overlapping shapes stay readable. Exact numbers are in the table below.</div>
         </div>` : ''}
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><h2>Front &amp; rear views</h2><span class="sub">Straight-on photographs · ${cars.filter(c=>c.frontImg||c.rearImg).length} of ${cars.length} cars covered</span></div>
+        <div class="shot-grid">
+          ${cars.map((c, i) => `<div class="shot-col">
+            <div class="shot-name" style="color:${COLORS[i % COLORS.length]}">${esc(disp(c))}</div>
+            <div class="shot-pair">
+              ${c.frontImg ? `<figure><img src="${esc(c.frontImg)}" alt="${esc(disp(c))} front"><figcaption>Front</figcaption></figure>` : ''}
+              ${c.rearImg ? `<figure><img src="${esc(c.rearImg)}" alt="${esc(disp(c))} rear"><figcaption>Rear</figcaption></figure>` : ''}
+            </div>
+            <div class="shot-dim">${fmtLen(c.W)} wide · ${fmtLen(c.H)} tall</div>
+          </div>`).join('')}
+        </div>
       </div>
 
       <div class="grid g-2-1" style="margin-top:16px">
@@ -1187,7 +1222,7 @@
             <select data-set="units">${Object.keys(UNITS).map(u=>`<option value="${u}" ${state.units===u?'selected':''}>${{in:'Inches (″)',cm:'Centimetres (cm)',ft:'Feet (ft)',m:'Metres (m)'}[u]}</option>`).join('')}</select></label>
           <label class="field" style="margin-bottom:14px">Theme
             <select data-set="theme"><option value="dark" ${state.theme==='dark'?'selected':''}>Dark (violet)</option><option value="light" ${state.theme==='light'?'selected':''}>Light</option></select></label>
-          <div class="note">The violet gradient visual language is inspired by ai-1.art; the layout, tools and data model are a complete redesign for desktop.</div>
+          <div class="note">The violet gradient visual language is inspired by ai-1.art; the layout, tools and data model are a complete redesign for desktop. Carfitin 3.0 adds straight-on rear photography, the refreshed December 2026 dataset and GitHub integration.</div>
         </div>
 
         <div class="card"><div class="card-head"><h2>Defaults</h2></div>
@@ -1211,11 +1246,11 @@
             <tr><td class="rowlabel">Gas price week</td><td class="num">${META.gasWeek}</td></tr>
             <tr><td class="rowlabel">Electricity month</td><td class="num">${META.elecMonth}</td></tr>
             <tr><td class="rowlabel">Fetched</td><td class="num">${META.fetched}</td></tr>
-            <tr><td class="rowlabel">Local images</td><td class="num">1,017 offline WebP files</td></tr>
+            <tr><td class="rowlabel">Local images</td><td class="num">${int(META.counts.images)} offline WebP files (side, front, rear)</td></tr>
           </tbody></table>
           <div class="row" style="margin-top:14px">
             <button class="btn sm" data-action="open-source" data-url="https://carruler.com/">Open carruler.com ${icon('i-arrow')}</button>
-            <button class="btn sm" data-action="open-source" data-url="https://ai-1.art/">Open ai-1.art ${icon('i-arrow')}</button>
+            <button class="btn sm" data-action="gh-star">${icon('i-github')} Star on GitHub</button>
           </div>
           <div class="note" style="margin-top:12px">Original datasets retrieved from carruler.com (vehicle dimensions, EPA efficiency, manufacturer tow ratings, EIA state fuel prices). This desktop build adds offline storage, custom vehicles, unlimited multi-car comparison, adjustable garage physics, projections and analytics.</div>
         </div>
@@ -1238,9 +1273,14 @@
       </div>
 
       <div class="card" style="margin-top:16px;text-align:center;background:var(--grad-soft);border-color:rgba(112,96,245,.3)">
-        <div style="font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase">CarRuler Desktop · v${META.version}</div>
+        <div style="font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase">Carfitin · v${META.version}</div>
         <div style="font-size:18px;font-weight:800;margin-top:8px">Design and developed by Mr.Busy</div>
         <div style="font-size:11.5px;color:var(--muted);margin-top:6px">Offline · unlimited · no account · no tracking</div>
+        <div class="row" style="justify-content:center;margin-top:14px">
+          <button class="btn sm" data-action="gh-star">${icon('i-github')} Star the repo</button>
+          <button class="btn sm" data-action="gh-share">${icon('i-share')} Share Carfitin</button>
+          <button class="btn sm" data-action="open-source" data-url="https://github.com/mrbusy1">${icon('i-arrow')} github.com/mrbusy1</button>
+        </div>
       </div>`;
     },
     mount(root) {
@@ -1327,7 +1367,7 @@
       [['Length (in)','L'],['Width (in)','W'],['Height (in)','H'],['Wheelbase (in)','WB'],['Ground clearance (in)','GC'],
        ['Cargo (cu ft)','cargo'],['MSRP (USD)','msrp'],['Horsepower','hp'],['Tow (lb)','tow'],['Seats','seats'],['Generation','years']]
         .forEach(([l,f])=>rows.push([l, ...cars.map(c=>c[f])]));
-      saveText('carruler-comparison.csv', csv(rows));
+      saveText('carfitin-comparison.csv', csv(rows));
     } else if (state.view === 'garage') {
       const g = state.garage, c = getCar(g.carKey), R = garageCalc(c, g);
       rows.push(['Check','Spare (in)','Verdict','Note']);
@@ -1335,28 +1375,28 @@
       rows.push([]);
       rows.push(['Garage setting','Value (in)']);
       Object.entries(g.dims).forEach(([k,v])=>rows.push([k,v]));
-      saveText('carruler-garage-fit.csv', csv(rows));
+      saveText('carfitin-garage-fit.csv', csv(rows));
     } else if (state.view === 'cost') {
       const p = currentPrices();
       rows.push(['Vehicle','Generation','Powertrain','Efficiency','Yearly USD','Monthly USD','Per 100 mi USD','5-year USD']);
       state.cost.picks.forEach((x)=>{ const c=getCar(x.key); if(!c) return; const v=c.variants[x.vi]; if(!v) return; const y=yearlyCost(v,p,state.cost.miles);
         rows.push([disp(c),c.years,TYPE_LABEL[v.type]||v.type,v.mpg?v.mpg+' mpg':(v.kwh100||'')+' kWh/100mi',y==null?'':y.toFixed(2),y==null?'':(y/12).toFixed(2),y==null?'':(y/state.cost.miles*100).toFixed(2),y==null?'':(y*5).toFixed(2)]); });
-      saveText('carruler-cost.csv', csv(rows));
+      saveText('carfitin-cost.csv', csv(rows));
     } else if (state.view === 'towing') {
       rows.push(['Make','Model','Trim','Year','Tow rating (lb)']);
       TOW_MODELS.forEach(c=>c.towingTrims.forEach(t=>rows.push([c.make,c.model,t.trim,c.towingYear,t.lbs])));
-      saveText('carruler-towing.csv', csv(rows));
+      saveText('carfitin-towing.csv', csv(rows));
     } else if (state.view === 'library' || state.view === 'dashboard' || state.view === 'insights' || state.view === 'saved') {
       rows.push(['Make','Model','Generation','Years','Body','Group','Length (in)','Width (in)','Height (in)','Wheelbase (in)','Ground clearance (in)','Cargo (cu ft)','MSRP','HP','Tow (lb)','Seats','Favorite','Custom']);
       allCars().forEach(c=>rows.push([c.make,c.model,c.gen,c.years,c.body,c.group,c.L,c.W,c.H,c.WB,c.GC,c.cargo,c.msrp,c.hp,c.tow,c.seats,state.favorites.includes(c.key)?'yes':'',c.custom?'yes':'']));
-      saveText('carruler-database.csv', csv(rows));
+      saveText('carfitin-database.csv', csv(rows));
     } else {
       toast('Nothing to export on this page');
     }
   }
   function exportWorkspace() {
     const data = JSON.stringify({ version: 2, favorites: state.favorites, customCars: state.customCars, savedComparisons: state.savedComparisons, garageProfiles: state.garageProfiles, settings: state.settings }, null, 2);
-    saveText('carruler-workspace.json', data, [{ name: 'JSON', extensions: ['json'] }]);
+    saveText('carfitin-workspace.json', data, [{ name: 'JSON', extensions: ['json'] }]);
   }
   async function importWorkspace() {
     let text;
@@ -1422,6 +1462,16 @@
     switch (a) {
       case 'goto': navigate(el.dataset.view); break;
       case 'open-car': openDrawer(getCar(key)); break;
+      case 'gh-star': ghStar(el); break;
+      case 'gh-share': ghShare(); break;
+      case 'drawer-shot': {
+        const img = $('#drawer-shot-img');
+        if (img) img.src = el.dataset.src;
+        $$('#drawer .shot-tabs .pill').forEach((b) => b.classList.toggle('active', b === el));
+        const note = $('#drawer-shot-note');
+        if (note) note.textContent = el.dataset.note || '';
+        break;
+      }
       case 'fav': {
         const idx = state.favorites.indexOf(key);
         if (idx >= 0) state.favorites.splice(idx, 1); else state.favorites.push(key);
@@ -1527,15 +1577,56 @@
   }
 
   /* ============================================================
-     WIRING
+     GITHUB REPO CARD
      ============================================================ */
+  const REPO = { owner: 'mrbusy1', name: 'carfitin' };
+  const REPO_URL = `https://github.com/${REPO.owner}/${REPO.name}`;
+
+  function ghPaint(stars) {
+    const el = $('#gh-stars em');
+    if (el) el.textContent = stars == null ? '—' : (stars >= 1000 ? (stars / 1000).toFixed(1) + 'k' : String(stars));
+  }
+
+  function ghLoadStats() {
+    if (!DESKTOP || !DESKTOP.repo) { ghPaint(null); return; }
+    DESKTOP.repo().then((r) => {
+      ghPaint(r && typeof r.stars === 'number' ? r.stars : null);
+      if (r && r.stars > 0) {
+        const badge = $('#gh-stars');
+        if (badge) badge.title = `${r.stars} stars · ${r.forks} forks on GitHub`;
+      }
+    }).catch(() => ghPaint(null));
+  }
+
+  async function ghShare() {
+    const text = 'Carfitin — offline car size, garage fit, cost and towing desktop app';
+    try {
+      if (DESKTOP && DESKTOP.copy) await DESKTOP.copy(REPO_URL);
+      else if (navigator.clipboard) await navigator.clipboard.writeText(REPO_URL);
+      toast('Repo link copied — paste it anywhere', 'ok');
+    } catch (_) {
+      toast(REPO_URL, 'ok');
+    }
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Carfitin', text, url: REPO_URL }); } catch (_) { /* dismissed */ }
+    }
+  }
+
+  function ghStar(el) {
+    if (DESKTOP && DESKTOP.openExternal) DESKTOP.openExternal(REPO_URL);
+    else window.open(REPO_URL, '_blank', 'noopener');
+    if (el) el.classList.add('starred');
+    toast('Opened GitHub — hit Star to support the project', 'ok');
+  }
+
+
   function applyStatic() {
     document.documentElement.classList.toggle('is-electron', !!DESKTOP);
     document.documentElement.dataset.theme = state.theme;
     $('#theme-icon-use').setAttribute('href', state.theme === 'dark' ? '#i-moon' : '#i-sun');
     $('#unit-switch').innerHTML = Object.keys(UNITS).map(u=>`<button data-u="${u}">${{in:'in',cm:'cm',ft:'ft',m:'m'}[u]}</button>`).join('');
-    $('#footer-version').textContent = 'CarRuler Desktop v' + META.version + (DESKTOP ? '' : ' · browser mode');
-    if (DESKTOP) DESKTOP.info().then(i => { $('#footer-version').textContent = 'CarRuler Desktop v' + i.version + ' · Electron ' + i.electron; }).catch(() => {});
+    $('#footer-version').textContent = 'Carfitin v' + META.version + (DESKTOP ? '' : ' · browser mode');
+    if (DESKTOP) DESKTOP.info().then(i => { $('#footer-version').textContent = 'Carfitin v' + i.version + ' · Electron ' + i.electron; }).catch(() => {});
   }
 
   function wire() {
@@ -1616,4 +1707,5 @@
   wire();
   render();
   save();
+  ghLoadStats();
 })();

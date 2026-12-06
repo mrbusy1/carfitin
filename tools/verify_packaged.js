@@ -1,11 +1,11 @@
-/* End-to-end smoke test for the PACKAGED CarRuler Desktop.exe.
+/* End-to-end smoke test for the PACKAGED Carfitin.exe.
    Launches the real executable with remote debugging, then inspects the live
    renderer over the Chrome DevTools Protocol. No extra dependencies. */
 const { spawn } = require('child_process');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const EXE = path.join(ROOT, 'dist', 'win-unpacked', 'CarRuler Desktop.exe');
+const EXE = path.join(ROOT, 'dist', 'win-unpacked', 'Carfitin.exe');
 const PORT = 9333;
 const BASE = `http://127.0.0.1:${PORT}`;
 
@@ -145,7 +145,7 @@ class CDP {
       return JSON.stringify({
         models: rows.length,
         unique: new Set(rows.map(r => r.querySelector('b')?.textContent)).size,
-        statsOk: text.includes('1,569') && text.includes('172')
+        statsOk: text.includes('1,530') && text.includes('174')
       });
     })()`));
     console.log('\n--- TOWING INTEGRITY (packaged) ---');
@@ -161,7 +161,7 @@ class CDP {
       Object.values(views).every((n) => n > 1000) && errs.length === 0 &&
       base.brokenImgs === 0 && art.broken === 0 && art.loaded > 0 &&
       interactions.unitsChanged && interactions.paletteResults > 0 &&
-      tow.models === 172 && tow.unique === 172 && tow.statsOk;
+      tow.models === 174 && tow.unique === 174 && tow.statsOk;
     console.log('\nRESULT:', ok ? 'PASS' : 'FAIL');
     if (!ok) process.exitCode = 1;
   } catch (e) {

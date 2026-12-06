@@ -6,8 +6,11 @@ const path = require('path');
 
 app.disableHardwareAcceleration();
 const ROOT = path.join(__dirname, '..');
-ipcMain.handle('app:info', () => ({ version: '2.0.0', electron: process.versions.electron }));
+ipcMain.handle('app:info', () => ({ version: '3.0.0', electron: process.versions.electron }));
 ipcMain.handle('window:ismaximized', () => false);
+// Offline stub for the sidebar repo card so the harness never needs the network.
+ipcMain.handle('gh:repo', () => ({ repo: 'mrbusy1/carfitin', url: 'https://github.com/mrbusy1/carfitin', stars: 0, forks: 0, stale: true }));
+ipcMain.handle('clipboard:write', () => ({ ok: true }));
 let lastSaved = null;
 ipcMain.handle('file:save', async (_e, opts) => { lastSaved = opts; return { ok: false, canceled: true }; });
 ipcMain.handle('file:openDialog', async () => null);
@@ -104,7 +107,7 @@ app.whenReady().then(async () => {
       set('[data-cc="H"]', '65');
       out.push('filled');
       document.querySelector('[data-action="custom-save"]')?.click();
-      out.push('saved, custom cars in state: ' + (JSON.parse(localStorage.getItem('carruler.desktop.v2')||'{}').customCars||[]).length);
+      out.push('saved, custom cars in state: ' + (JSON.parse(localStorage.getItem('carfitin.desktop.v3')||'{}').customCars||[]).length);
       document.querySelector('[data-action="open-car"]')?.click();
       out.push('drawer: ' + document.querySelector('#drawer-title').textContent);
       document.querySelector('[data-action="edit-custom"]')?.click();
@@ -112,7 +115,7 @@ app.whenReady().then(async () => {
       out.push('edited');
       document.querySelector('[data-action="open-car"]')?.click();
       document.querySelector('[data-action="delete-custom"]')?.click();
-      out.push('deleted, remaining: ' + (JSON.parse(localStorage.getItem('carruler.desktop.v2')||'{}').customCars||[]).length);
+      out.push('deleted, remaining: ' + (JSON.parse(localStorage.getItem('carfitin.desktop.v3')||'{}').customCars||[]).length);
     } catch (e) { out.push('ERROR: ' + e.message + ' ' + e.stack); }
     return out;
   })()`);
@@ -147,16 +150,16 @@ app.whenReady().then(async () => {
     return {
       models: rows.length,
       uniqueLabels: new Set(labels).size,
-      statsOk: text.includes('1,569') && text.includes('172'),
+      statsOk: text.includes('1,530') && text.includes('174'),
       first: labels[0] || ''
     };
   })()`);
   await sleep(350);
-  const csvLines = (lastSaved && lastSaved.filename === 'carruler-towing.csv')
+  const csvLines = (lastSaved && lastSaved.filename === 'carfitin-towing.csv')
     ? lastSaved.content.trim().split(/\r?\n/).length : -1;
   console.log('\ntowing integrity:', JSON.stringify(tow), '| csv lines:', csvLines);
-  const towOk = tow.models === 172 && tow.uniqueLabels === 172 && tow.statsOk && csvLines === 1570;
-  if (!towOk) { failures++; console.log('  FAIL towing counts (expected 172 unique models / 1570 CSV lines)'); }
+  const towOk = tow.models === 174 && tow.uniqueLabels === 174 && tow.statsOk && csvLines === 1531;
+  if (!towOk) { failures++; console.log('  FAIL towing counts (expected 174 unique models / 1531 CSV lines)'); }
 
   console.log('\npage/console errors:', errs.length ? errs : 'none');
   if (errs.length) failures++;

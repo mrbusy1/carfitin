@@ -1,4 +1,4 @@
-"""Download CarRuler car images for offline use in the desktop application."""
+"""Download carruler.com car images (side, front, rear) for offline use in Carfitin."""
 import concurrent.futures
 import os
 import urllib.request
@@ -11,7 +11,7 @@ BASE = "https://carruler.com"
 with open(LIST, encoding="utf-8") as fh:
     paths = [p.strip() for p in fh if p.strip()]
 
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) CarRulerDesktop/1.0"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Carfitin/3.0"}
 
 
 def fetch(src):

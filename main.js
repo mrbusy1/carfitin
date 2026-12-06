@@ -1,4 +1,4 @@
-/* CarRuler Desktop - Electron main process */
+/* Carfitin - Electron main process */
 const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -118,7 +118,11 @@ function buildMenu() {
     {
       label: 'Help',
       submenu: [
-        { label: 'About CarRuler Desktop', click: () => send('menu:navigate', 'settings') },
+        { label: 'About Carfitin', click: () => send('menu:navigate', 'settings') },
+        { type: 'separator' },
+        { label: 'Star Carfitin on GitHub', click: () => shell.openExternal('https://github.com/mrbusy1/carfitin') },
+        { label: 'Report an issue', click: () => shell.openExternal('https://github.com/mrbusy1/carfitin/issues') },
+        { type: 'separator' },
         { label: 'Open data source (carruler.com)', click: () => shell.openExternal('https://carruler.com/') },
       ],
     },
@@ -148,7 +152,7 @@ ipcMain.handle('file:save', async (_e, opts) => {
   if (!win) return { ok: false, error: 'No window' };
   const result = await dialog.showSaveDialog(win, {
     title: opts.title || 'Export',
-    defaultPath: opts.filename || 'carruler-export.csv',
+    defaultPath: opts.filename || 'carfitin-export.csv',
     filters: opts.filters || [
       { name: 'CSV', extensions: ['csv'] },
       { name: 'JSON', extensions: ['json'] },
@@ -172,3 +176,56 @@ ipcMain.handle('file:openDialog', async (_e, opts) => {
 
 ipcMain.on('app:print', () => { if (win) win.webContents.print({ silent: false }); });
 ipcMain.on('shell:external', (_e, url) => { if (/^https?:/.test(url)) shell.openExternal(url); });
+
+ipcMain.handle('clipboard:write', (_e, text) => {
+  require('electron').clipboard.writeText(String(text || ''));
+  return { ok: true };
+});
+
+/* ---------- GitHub repo stats for the sidebar card ----------
+   The renderer is sandboxed with connect-src 'none', so the request happens
+   here in the main process. Results are cached for 30 minutes and the last
+   good answer is reused when the machine is offline. */
+const GH_REPO = 'mrbusy1/carfitin';
+const GH_URL = 'https://github.com/' + GH_REPO;
+const GH_CACHE = path.join(app.getPath('userData'), 'github-repo-cache.json');
+const GH_TTL = 30 * 60 * 1000;
+
+function readGhCache() {
+  try { return JSON.parse(fs.readFileSync(GH_CACHE, 'utf8')); } catch (_) { return null; }
+}
+
+ipcMain.handle('gh:repo', async () => {
+  const cached = readGhCache();
+  const base = { repo: GH_REPO, url: GH_URL, stars: 0, forks: 0, description: '', checked: null, stale: true };
+  if (cached && Date.now() - (cached.checked || 0) < GH_TTL) {
+    return { ...base, ...cached, stale: false };
+  }
+  try {
+    const https = require('https');
+    const data = await new Promise((resolve, reject) => {
+      const req = https.get('https://api.github.com/repos/' + GH_REPO, {
+        headers: { 'User-Agent': 'Carfitin-Desktop', Accept: 'application/vnd.github+json' },
+        timeout: 6000,
+      }, (res) => {
+        if (res.statusCode !== 200) { res.resume(); reject(new Error('HTTP ' + res.statusCode)); return; }
+        let body = '';
+        res.setEncoding('utf8');
+        res.on('data', (c) => { body += c; });
+        res.on('end', () => { try { resolve(JSON.parse(body)); } catch (e) { reject(e); } });
+      });
+      req.on('timeout', () => req.destroy(new Error('timeout')));
+      req.on('error', reject);
+    });
+    const fresh = {
+      stars: data.stargazers_count || 0,
+      forks: data.forks_count || 0,
+      description: data.description || '',
+      checked: Date.now(),
+    };
+    try { fs.writeFileSync(GH_CACHE, JSON.stringify(fresh)); } catch (_) { /* read-only profile */ }
+    return { ...base, ...fresh, stale: false };
+  } catch (err) {
+    return { ...base, ...(cached || {}), error: err.message };
+  }
+});

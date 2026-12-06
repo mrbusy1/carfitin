@@ -1,8 +1,8 @@
 {
-  "name": "carruler-desktop",
-  "productName": "CarRuler Desktop",
-  "version": "2.0.0",
-  "description": "Offline desktop application for car size comparison, garage fit, cost to drive and towing - redesigned and extended by Mr.Busy",
+  "name": "carfitin",
+  "productName": "Carfitin",
+  "version": "3.0.0",
+  "description": "Carfitin - offline desktop app for true-scale car comparison, garage fit, running cost and towing. Data from carruler.com. Design and developed by Mr.Busy",
   "author": "Mr.Busy",
   "license": "MIT",
   "main": "main.js",
@@ -19,11 +19,12 @@
     "rcedit": "^5.0.2"
   },
   "build": {
-    "appId": "com.mrbusy.carruler",
-    "productName": "CarRuler Desktop",
+    "appId": "com.mrbusy.carfitin",
+    "productName": "Carfitin",
     "copyright": "Design and developed by Mr.Busy",
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "assets"
     },
     "files": [
       "main.js",
@@ -37,11 +38,24 @@
     ],
     "win": {
       "target": [
-        "dir"
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "zip", "arch": ["x64"] }
       ],
       "icon": "assets/icon.ico",
-      "signAndEditExecutable": false,
-      "verifyUpdateCodeSignature": false
+      "verifyUpdateCodeSignature": false,
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Carfitin",
+      "uninstallDisplayName": "Carfitin ${version}",
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
     },
     "asar": true,
     "compression": "maximum"

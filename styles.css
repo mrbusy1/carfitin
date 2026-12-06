@@ -1,5 +1,5 @@
 /* ============================================================
-   CarRuler Desktop — redesigned by Mr.Busy
+   Carfitin — redesigned by Mr.Busy
    Visual language: violet / magenta gradient glow (ai-1.art),
    dark desktop shell, DM Sans typography, precise data surfaces.
    ============================================================ */
@@ -140,6 +140,36 @@ html:not(.is-electron) .titlebar-actions .win-btn, html:not(.is-electron) .tb-se
 }
 .palette-trigger:hover { border-color: var(--violet); color: var(--ink); }
 .palette-trigger kbd { margin-left: auto; }
+
+/* ---------- GitHub repo card (sidebar, bottom left) ---------- */
+.gh-card {
+  margin-top: 10px; border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px; background: linear-gradient(150deg, var(--surface-2), transparent 70%);
+}
+.gh-head { display: flex; align-items: center; gap: 8px; }
+.gh-head .gh-mark { width: 17px; height: 17px; flex: none; color: var(--ink-2); }
+.gh-id { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
+.gh-id b { font-size: 12px; font-weight: 800; letter-spacing: -.01em; }
+.gh-id span { font-size: 10px; color: var(--muted); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gh-stars {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  font-size: 10.5px; font-weight: 800; color: var(--amber);
+  background: rgba(247, 185, 85, .14); border-radius: 20px; padding: 3px 7px;
+}
+.gh-stars .ico { width: 11px; height: 11px; }
+.gh-stars em { font-style: normal; font-family: var(--mono); }
+.gh-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
+.gh-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 6px 8px; border-radius: 8px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
+  cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+}
+.gh-btn .ico { width: 12px; height: 12px; }
+.gh-btn:hover { border-color: var(--violet); color: var(--ink); }
+.gh-btn.gh-star { background: rgba(247, 185, 85, .13); border-color: rgba(247, 185, 85, .3); color: var(--amber); }
+.gh-btn.gh-star:hover { background: rgba(247, 185, 85, .22); border-color: var(--amber); }
+.gh-btn.starred { background: rgba(247, 185, 85, .28); color: #ffd48a; }
 kbd { font-family: var(--mono); font-size: 10px; background: var(--surface-3); border: 1px solid var(--line); border-radius: 5px; padding: 2px 5px; color: var(--muted); }
 
 /* ---------- Workspace ---------- */
@@ -347,6 +377,18 @@ html[data-theme="light"] .car-tile .thumb img { filter: drop-shadow(0 2px 5px rg
 .overlay-car .fallback { height: 46px; border-radius: 12px 20px 8px 8px; background: currentColor; opacity: .3; width: 100%; }
 .overlay-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: 11.5px; color: var(--muted); }
 .overlay-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 5px; }
+
+/* ---------- Straight-on shots (front / rear) ---------- */
+.shot-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.pill.sm { padding: 4px 10px; font-size: 11px; }
+.shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.shot-col { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--surface); }
+.shot-name { font-size: 12px; font-weight: 800; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.shot-pair figure { margin: 0; }
+.shot-pair img { width: 100%; height: 112px; object-fit: contain; display: block; }
+.shot-pair figcaption { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-2); text-align: center; margin-top: 4px; }
+.shot-dim { font-size: 10.5px; color: var(--muted); margin-top: 8px; font-family: var(--mono); }
 
 /* ---------- Verdicts ---------- */
 .verdict-list { display: grid; gap: 10px; }

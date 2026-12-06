@@ -6,8 +6,11 @@ const path = require('path');
 
 app.disableHardwareAcceleration();
 const ROOT = path.join(__dirname, '..');
-ipcMain.handle('app:info', () => ({ version: '2.0.0', electron: process.versions.electron }));
+ipcMain.handle('app:info', () => ({ version: '3.0.0', electron: process.versions.electron }));
 ipcMain.handle('window:ismaximized', () => false);
+// Offline stub for the sidebar repo card so the harness never needs the network.
+ipcMain.handle('gh:repo', () => ({ repo: 'mrbusy1/carfitin', url: 'https://github.com/mrbusy1/carfitin', stars: 0, forks: 0, stale: true }));
+ipcMain.handle('clipboard:write', () => ({ ok: true }));
 
 const views = ['dashboard', 'compare', 'garage', 'cost', 'towing', 'library', 'insights', 'saved', 'settings'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

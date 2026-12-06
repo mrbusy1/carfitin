@@ -1,4 +1,4 @@
-/* Headless smoke test for the CarRuler Desktop renderer.
+/* Headless smoke test for the Carfitin renderer.
    Run: npx electron tools/verify.js
    It opens a hidden window, walks every view, and reports console errors. */
 const { app, BrowserWindow, ipcMain } = require('electron');
@@ -6,7 +6,7 @@ const path = require('path');
 
 app.disableHardwareAcceleration();
 const errors = [];
-ipcMain.handle('app:info', () => ({ version: '2.0.0', electron: process.versions.electron }));
+ipcMain.handle('app:info', () => ({ version: '3.0.0', electron: process.versions.electron }));
 
 app.whenReady().then(async () => {
   const win = new BrowserWindow({

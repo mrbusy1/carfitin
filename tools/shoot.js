@@ -7,10 +7,13 @@ const fs = require('fs');
 
 app.disableHardwareAcceleration();
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, '_research', 'shots');
+const OUT = process.env.SHOOT_OUT ? path.resolve(process.env.SHOOT_OUT) : path.join(ROOT, '_research', 'shots');
 fs.mkdirSync(OUT, { recursive: true });
-ipcMain.handle('app:info', () => ({ version: '2.0.0', electron: process.versions.electron }));
+ipcMain.handle('app:info', () => ({ version: '3.0.0', electron: process.versions.electron }));
 ipcMain.handle('window:ismaximized', () => false);
+// Offline stub for the sidebar repo card so the harness never needs the network.
+ipcMain.handle('gh:repo', () => ({ repo: 'mrbusy1/carfitin', url: 'https://github.com/mrbusy1/carfitin', stars: 0, forks: 0, stale: true }));
+ipcMain.handle('clipboard:write', () => ({ ok: true }));
 
 const views = process.argv[2]
   ? [process.argv[2]]
@@ -27,6 +30,10 @@ app.whenReady().then(async () => {
   await win.loadFile(path.join(ROOT, 'index.html'));
   await win.webContents.executeJavaScript('localStorage.clear(); location.reload(); true');
   await sleep(900);
+  // Hidden windows throttle the compositor, so entry animations can be stuck at
+  // opacity 0 when the frame is captured. Kill them for deterministic shots.
+  await win.webContents.insertCSS('*,*::before,*::after{animation:none !important;transition:none !important}');
+
   if (process.env.SHOOT_SETUP) {
     await win.webContents.executeJavaScript(process.env.SHOOT_SETUP);
     await sleep(450);

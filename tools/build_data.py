@@ -1,4 +1,4 @@
-"""Normalise the fetched CarRuler datasets into one offline JS bundle."""
+"""Normalise the fetched carruler.com datasets into one offline JS bundle for Carfitin."""
 import json
 import os
 from collections import defaultdict
@@ -88,6 +88,7 @@ for c in cars:
     key = key_of[c["id"]]
     img = c.get("img") or {}
     front = c.get("front") or {}
+    rear = c.get("rear") or {}
     tw = tow_by_key.get(c["mks"] + "/" + c["mds"])
     rec = {
         "id": c["id"],
@@ -112,19 +113,24 @@ for c in cars:
         "WB": c.get("WB"), "GC": c.get("GC"),
         "cargo": c.get("cargo"),
         "msrp": c.get("msrp"),
+        "fromPrice": c.get("from"),
+        "widthMirror": c.get("Wm"),
         "hp": c.get("hp"),
         "tow": c.get("tow"),
         "placeholder": bool(c.get("ph")),
         "sideImg": to_local(img.get("src")),
         "frontImg": to_local(front.get("src")),
+        "rearImg": to_local(rear.get("src")),
         "sideW": img.get("w"), "sideH": img.get("h"),
         "frontW": front.get("w"), "frontH": front.get("h"),
+        "rearW": rear.get("w"), "rearH": rear.get("h"),
         "variants": cost_by_gid.get(c["gid"], []),
         "towingTrims": [{"trim": r[0], "lbs": r[1]} for r in tw["r"]] if tw else [],
         "towingYear": tw["y"] if tw else None,
         "name": "%s %s" % (c["mk"], c["md"]),
         "artApprox": False,
         "artFrom": None,
+        "rearApprox": False,
     }
     if not rec["sideImg"]:
         sibs = [s for s in art_by_slug.get(rec["slug"], [])
@@ -137,6 +143,17 @@ for c in cars:
             rec["sideW"], rec["sideH"] = si.get("w"), si.get("h")
             rec["artApprox"] = True
             rec["artFrom"] = s["gs"].replace("gen-", "")
+    if not rec["rearImg"]:
+        # Rear artwork is missing on some older generations; borrow the closest
+        # generation of the same model so the rear tab is never empty.
+        sibs = [s for s in art_by_slug.get(rec["slug"], [])
+                if (s.get("rear") or {}).get("src")]
+        if sibs:
+            sibs.sort(key=lambda s: (abs(gen_year(s["gs"]) - gen_year(c["gs"])), gen_year(s["gs"])))
+            ri = sibs[0]["rear"]
+            rec["rearImg"] = to_local(ri.get("src"))
+            rec["rearW"], rec["rearH"] = ri.get("w"), ri.get("h")
+            rec["rearApprox"] = True
     out_cars.append(rec)
 
 assert len({r["key"] for r in out_cars}) == len(out_cars), "car keys must be unique"
@@ -152,25 +169,32 @@ garage_presets = [
 ]
 
 meta = {
-    "product": "CarRuler Desktop",
-    "version": "2.0.0",
-    "sources": ["https://carruler.com/", "https://ai-1.art/"],
-    "fetched": "2026-11-11",
-    "gasWeek": "2026-11-02",
-    "elecMonth": "2026-08",
+    "product": "Carfitin",
+    "version": "3.0.0",
+    "sources": ["https://carruler.com/"],
+    "fetched": "2026-12-06",
+    "gasWeek": "2026-11-30",
+    "elecMonth": "2026-09",
     "counts": {
         "cars": len(out_cars),
         "uniqueKeys": len({c["key"] for c in out_cars}),
         "variants": sum(1 for c in out_cars if c["variant"]),
         "artApprox": sum(1 for c in out_cars if c["artApprox"]),
         "makes": len({c["make"] for c in out_cars}),
-        "powertrains": sum(len(c["variants"]) for c in out_cars),
+        "powertrains": len({(c["gid"], i) for c in out_cars for i, _ in enumerate(c["variants"])}),
         "towingModels": len(towing),
         "towingTrims": sum(len(t["r"]) for t in towing),
         "states": len(states),
+        "rearArt": sum(1 for c in out_cars if c["rearImg"]),
+        "images": sum(
+            1
+            for _dp, _dn, fs in os.walk(os.path.join(ROOT, "assets", "cars"))
+            for f in fs
+            if f.lower().endswith(".webp")
+        ),
     },
-    "usAverage": {"gas": 4.152117647058824, "premium": 5.0557647058823525,
-                  "diesel": 6.344098039215683, "elecCents": 19.220784313725485},
+    "usAverage": {"gas": 3.4680588235294123, "premium": 4.387843137254902,
+                  "diesel": 5.567529411764708, "elecCents": 19.500392156862745},
     "defaults": {
         "milesPerYear": 13500,
         "mirrorAllowanceIn": 9,
@@ -190,13 +214,14 @@ bundle = {
 }
 
 with open(OUT, "w", encoding="utf-8") as f:
-    f.write("/* CarRuler Desktop - offline data bundle. Source: carruler.com, fetched %s */\n" % meta["fetched"])
+    f.write("/* Carfitin - offline data bundle. Source: carruler.com, fetched %s */\n" % meta["fetched"])
     f.write("window.CR_DATA = ")
     json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
     f.write(";\n")
 
 os.makedirs(os.path.join(ROOT, "data", "source"), exist_ok=True)
-for n in ("compare-cars.json", "cost-cars.json", "towing.json", "states.json", "sitemap-index.xml"):
+for n in ("compare-cars.json", "cost-cars.json", "towing.json", "states.json",
+          "sitemap-index.xml", "sitemap-pages.xml"):
     p = os.path.join(SRC, n)
     if os.path.exists(p):
         with open(p, "rb") as a, open(os.path.join(ROOT, "data", "source", n), "wb") as b:
