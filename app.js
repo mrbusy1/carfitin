@@ -1593,7 +1593,7 @@
       ghPaint(r && typeof r.stars === 'number' ? r.stars : null);
       if (r && r.stars > 0) {
         const badge = $('#gh-stars');
-        if (badge) badge.title = `${r.stars} stars · ${r.forks} forks on GitHub`;
+        if (badge) badge.title = `${r.stars} ${r.stars === 1 ? 'star' : 'stars'} · ${r.forks} ${r.forks === 1 ? 'fork' : 'forks'} on GitHub`;
       }
     }).catch(() => ghPaint(null));
   }
